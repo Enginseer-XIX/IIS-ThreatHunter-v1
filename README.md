@@ -94,4 +94,4 @@ Prior Windows live detection: 17/17 assertions passed. Prior containment configu
 
 ## License
 
-Publication and licensing authorization pending. No open-source license has been granted yet.
+Licensed under the [MIT License](LICENSE).
