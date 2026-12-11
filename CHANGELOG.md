@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 release candidate (unreleased)
+## 1.0.0 — Initial release
 
 - Read-only IIS and Windows security telemetry collection, rule-based findings, HTML/JSON reports and optional code-only export.
 - Explicit containment with WhatIf, stable firewall rule names and IIS shutdown controls.
