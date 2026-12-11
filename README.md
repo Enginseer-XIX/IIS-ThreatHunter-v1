@@ -1,18 +1,83 @@
-# IIS-ThreatHunter (preview)
-Windows PowerShell 5.1 incident triage for authorized administrators. Not a forensic acquisition suite or a malware eradication guarantee. Test on a disposable Windows Server VM first. No network upload or embedded incident IPs.
+# IIS-ThreatHunter
 
-## Usage
-Run elevated in Windows PowerShell. Collect evidence before changing the host when feasible; isolate immediately if ongoing compromise demands it.
+**Windows IIS threat hunting, incident triage and controlled containment.**
+
+[![Windows PowerShell tests](https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1/actions/workflows/test.yml/badge.svg)](https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1/actions/workflows/test.yml)
+
+Release candidate · Windows PowerShell 5.1 · Defensive security / DFIR
+
+IIS-ThreatHunter collects local security telemetry, identifies investigative leads and produces structured reports for authorized Windows administrators. Detection does not automatically change security configuration. Containment is a separate, explicitly invoked operation.
+
+## Architecture
+
+```mermaid
+flowchart TD
+ A[Windows and IIS telemetry] --> B[Read-only collector]
+ B --> C[Rule-based findings]
+ B --> D[Private raw evidence]
+ C --> E[HTML and JSON summary]
+ C --> F[Optional RMM exit code]
+ C --> G[Optional code-only export]
+ H[Administrator authorization] --> I[Separate containment script]
+ I --> J[Firewall rules and IIS shutdown]
+```
+
+## Coverage
+
+| Area | Evidence or capability |
+|---|---|
+| IIS | Sites, pools, modules, applications, configuration history and log markers |
+| Defender | Threats, detections, status and scan event correlation |
+| Runtime | Process ancestry, TCP connections and ASP.NET cache metadata |
+| Persistence | Scheduled tasks, services, Run keys and WMI subscriptions |
+| Security posture | Effective firewall profile state, hotfix inventory and update events |
+| Reporting | Private JSON evidence, HTML/JSON findings and optional code-only export |
+| Containment | Explicit IP blocks, site/pool shutdown and autostart disabling |
+
+## Quick start
+
+Use an elevated Windows PowerShell 5.1 session on an authorized host. Download the repository, extract it and retain the scripts together.
 
 ```powershell
-.\Invoke-IISHunt.ps1 -Days 7
+powershell.exe -NoProfile -File .\Invoke-IISHunt.ps1 -Days 7
+powershell.exe -NoProfile -File .\Invoke-IISHunt.ps1 -Days 7 -RmmExitCodes
+powershell.exe -NoProfile -File .\Test-IISHunt.ps1
+```
+
+Preview containment before applying it:
+
+```powershell
 .\Invoke-IISContain.ps1 -RemoteIP 192.0.2.10 -Site 'ExampleSite' -Pool 'ExamplePool' -WhatIf
 ```
-The address is documentation-only. Replace with independently verified hostile addresses. Remove WhatIf to apply with confirmation prompts. A shared pool can affect other applications. Ensure out-of-band access. Record original configuration before changes. Stable firewall rule names are intended to prevent duplicates; verify in the lab. FullScan is optional and may fail if a scan is already running. Never interpret an error as a clean result.
 
-The collector writes PRIVATE-evidence.json outside the repository by default. It contains sensitive raw host data, including command lines, addresses and event messages. Do not upload it. Collection is read-only with respect to security configuration, but file enumeration and log reads can trigger AV or affect performance. Custom IIS log roots must be supplied with -LogRoots. Coverage is limited by retention, permissions and available modules. Review errors and missing telemetry. No automatic process killing, deletion, reboot, patch installation or service restoration.
+The address is reserved for documentation. Substitute independently verified hostile addresses only. Removing WhatIf permits changes with confirmation prompts. Ensure console access and record original configuration; shared pools may affect other applications.
 
-## Response checklist
+## Example output
+
+See [synthetic example report](examples/synthetic-report.md). No production evidence is included.
+
+## RMM integration
+
+| Exit | Meaning |
+|---|---|
+| 0 | No elevated findings or coverage warnings; not a clean verdict |
+| 1 | Medium/unknown findings or incomplete coverage; runtime errors may also return 1 |
+| 2 | High/critical findings |
+
+Run in a separate PowerShell process. Review reports alongside exit codes.
+
+## Evidence handling and limitations
+
+Raw evidence includes sensitive host data and must never be published. The default output directory is outside the repository. HTML and JSON summaries may still reveal incident characteristics. Optional `-SanitizedExport` writes fixed finding codes only; manually review before disclosure.
+
+Coverage states are Collected, Unavailable and Failed. Collected does not guarantee completeness. Log file selection uses modification time, not individual request timestamps; custom log roots require `-LogRoots`. Process ancestry is a live snapshot. Scan correlation supports English event messages and does not distinguish scan types. No automated clean verdict, automatic deletion, reboot, patch installation or recovery is provided.
+
+## Validation
+
+Prior Windows live detection: 17/17 assertions passed. Prior containment configuration and cleanup: 30/30 assertions passed. Live RMM high-severity exit returned 2. Synthetic regression tests now cover all three RMM classifications; consult CI for current results. Effective packet filtering and live exit paths 0/1 have not been verified. Run `Test-IISHunt.ps1 -LiveReadOnly` elevated on an authorized lab host; it uses synthetic log roots. Run `Test-IISContain.ps1 -DisposableVM` only on an isolated disposable IIS VM with snapshot and console access.
+
+## Incident response guidance
+
 1. Isolate using EDR/network controls; remove public forwarding and restrict outbound access. IP blocks alone are insufficient. Preserve volatile data, logs and forensic disk/memory evidence as appropriate.
 2. Collect and correlate Defender, EDR, IIS, process and network evidence. Review scheduled tasks, services, WMI, registry, accounts and lateral movement. Compare IIS configuration and application files with trusted baselines.
 3. Stop affected sites and pools and disable autostart. Verify effective firewall rules in ActiveStore and external exposure from an authorized independent vantage point.
@@ -20,18 +85,13 @@ The collector writes PRIVATE-evidence.json outside the repository by default. It
 5. Identify the affected application and root cause; apply supported OS, .NET and vendor application updates. Verify installed updates against vendor advisories. Investigate update failures; do not disable security tools to force updates.
 6. If execution is confirmed or integrity cannot be established, prefer rebuilding from trusted media and restoring validated data. Rotate exposed credentials and secrets from a clean system; investigate adjacent hosts and potential data access. Keep compromised applications offline until approved recovery and monitoring are in place.
 
-See CASE-STUDY.md for anonymized observations and REDDIT.md for a draft post. The previous v0.2 revision passed synthetic and read-only Windows tests; the new revision requires retesting.
+## Documentation
 
-## v0.2 development preview
-Keep Get-IISHuntFindings.ps1 alongside the collector. The collector now writes PRIVATE-summary.json and PRIVATE-summary.html with fixed finding codes, counts and recommendations, not raw host fields. Review even these summaries before sharing. Unknown means missing or unparseable telemetry, not safety. Live process ancestry is a snapshot, not historical EDR. Scan correlation currently supports English event messages and does not distinguish scan types; verify full scan manually. Windows CI runs syntax and synthetic Pester tests; this does not validate live containment. No automatic remediation is triggered by findings.
+- [Anonymized case study](CASE-STUDY.md)
+- [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
 
-### Quick validation
-Run `powershell.exe -NoProfile -File .\Test-IISHunt.ps1` from the extracted repository on Windows. No administrator rights or IIS needed for synthetic tests. Exit 0 means all assertions passed; exit 1 means failure. Optional `-LiveReadOnly` requires elevated Windows PowerShell and runs the actual collector, retaining private evidence in a temporary directory. It does not test containment or prove telemetry completeness. Use a disposable VM for live testing.
+## License
 
-## v0.3 development preview
-- Coverage distinguishes Collected, Unavailable and Failed. Collected does not guarantee completeness.
-- LiveReadOnly now uses a temporary synthetic log root instead of production IIS logs to verify marker detection. Run the collector separately with normal log roots for actual host coverage.
-- Optional -SanitizedExport writes PRIVATE-share-review.json containing fixed finding codes only. Review manually before disclosure.
-- Optional -RmmExitCodes: 0 no elevated findings or coverage warnings (not a clean verdict), 1 medium/unknown or incomplete coverage, 2 high/critical. Unhandled runtime errors may also return 1. Use a separate PowerShell process.
-- Run Test-IISContain.ps1 -DisposableVM only on an isolated disposable IIS VM with a snapshot and console access. It creates and removes a loopback test site, pool and documentation-address firewall rules, tests WhatIf and repeats containment. It does not test actual packet filtering or full scans. Inspect cleanup after failure.
-- Before public release: review all repository history and artifacts for secrets and customer identifiers, obtain disclosure and licensing authorization, validate live containment and review CI results. No license has been granted yet.
+Publication and licensing authorization pending. No open-source license has been granted yet.
