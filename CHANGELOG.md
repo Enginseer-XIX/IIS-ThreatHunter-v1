@@ -7,4 +7,4 @@
 - Shared RMM exit classifier with synthetic regression coverage for codes 0, 1 and 2.
 - Portfolio documentation, architecture diagram and synthetic example.
 - Prior live validation: 17/17 detection assertions, 30/30 containment configuration assertions and live exit code 2.
-- Effective packet filtering, live exit codes 0/1 and final publication authorization remain pending. No eradication guarantee.
+- MIT license applied. Effective packet filtering and live exit codes 0/1 remain unverified. No eradication guarantee.
