@@ -4,5 +4,5 @@
 - Validate effective firewall enforcement in an isolated lab.
 - Validate RMM exit codes.
 - Review all tracked content and commit metadata for sensitive information.
-- Confirm authorization and licensing before public release.
+- Publication authorization confirmed by maintainer; MIT license applied.
 - Publish only synthetic examples and manually reviewed summaries.
