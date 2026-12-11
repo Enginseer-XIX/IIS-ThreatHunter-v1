@@ -1,3 +1,5 @@
+# Author: Gene Cagel
+# Licensed under MIT; see LICENSE.
 BeforeAll {
     . (Join-Path (Split-Path $PSScriptRoot -Parent) 'Get-IISHuntFindings.ps1')
 }
