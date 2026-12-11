@@ -1,0 +1,10 @@
+PRIVATE-*
+IISHunt-*/
+*.evtx
+*.etl
+*.dmp
+*.log
+*.pcap*
+*.zip
+reports/
+evidence/
