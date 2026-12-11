@@ -92,6 +92,14 @@ Prior Windows live detection: 17/17 assertions passed. Prior containment configu
 - [Security policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 
+## Author & maintainer
+
+**Gene Cagel** — Senior Security Compliance Engineer
+
+Security engineering, incident response, infrastructure security and defensive automation.
+
+[GitHub: Enginseer-XIX](https://github.com/Enginseer-XIX)
+
 ## License
 
 Licensed under the [MIT License](LICENSE).
