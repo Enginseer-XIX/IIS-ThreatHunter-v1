@@ -35,6 +35,10 @@ Test-Case 'Summary excludes synthetic private values' {
     $r=@(Get-IISHuntFindings @{LogHits=@(@{Line='PRIVATE-CANARY-123'})})
     (($r | ConvertTo-Json -Depth 5) -notmatch 'PRIVATE-CANARY-123') -and (($r | ConvertTo-Html) -join '' -notmatch 'PRIVATE-CANARY-123')
 }
+Test-Case 'RMM code 0 informational only' { (Get-IISHuntExitCode @(@{Severity='Informational'}) @{Test='Collected'}) -eq 0 }
+Test-Case 'RMM code 1 medium' { (Get-IISHuntExitCode @(@{Severity='Medium'}) @{Test='Collected'}) -eq 1 }
+Test-Case 'RMM code 1 coverage gap' { (Get-IISHuntExitCode @() @{Test='Unavailable'}) -eq 1 }
+Test-Case 'RMM code 2 takes precedence' { (Get-IISHuntExitCode @(@{Severity='High'},@{Severity='Medium'}) @{Test='Failed'}) -eq 2 }
 Test-Case 'All PowerShell files parse' {
     foreach($f in Get-ChildItem -LiteralPath $PSScriptRoot -Recurse -Filter '*.ps1' -File){
         $tokens=$null;$errors=$null
