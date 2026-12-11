@@ -4,7 +4,7 @@
 
 [![Windows PowerShell tests](https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1/actions/workflows/test.yml/badge.svg)](https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1/actions/workflows/test.yml)
 
-Release candidate · Windows PowerShell 5.1 · Defensive security / DFIR
+v1.0.0 · Windows PowerShell 5.1 · Defensive security / DFIR
 
 IIS-ThreatHunter collects local security telemetry, identifies investigative leads and produces structured reports for authorized Windows administrators. Detection does not automatically change security configuration. Containment is a separate, explicitly invoked operation.
 
