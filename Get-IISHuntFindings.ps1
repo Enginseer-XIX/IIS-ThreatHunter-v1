@@ -46,3 +46,10 @@ function Get-IISHuntFindings {
     if($off.Count){Finding 'High' 'FIREWALL_DISABLED' $off.Count 'Review effective firewall policy and network isolation.'}
     Finding 'Informational' 'NO_CLEAN_VERDICT' 1 'No automated result establishes eradication or host integrity.'
 }
+
+function Get-IISHuntExitCode {
+ param([object[]]$Findings,[System.Collections.IDictionary]$Coverage)
+ if(@($Findings | Where-Object Severity -in @('Critical','High')).Count){return 2}
+ if(@($Findings | Where-Object Severity -in @('Medium','Unknown')).Count -or @($Coverage.Values | Where-Object {$_ -ne 'Collected'}).Count){return 1}
+ return 0
+}
