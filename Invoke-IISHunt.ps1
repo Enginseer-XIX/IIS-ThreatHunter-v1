@@ -59,8 +59,4 @@ $findings | Format-Table Severity,Code,Count,Recommendation -Wrap
 if($SanitizedExport){
  [ordered]@{SchemaVersion='1';Codes=@($findings.Code | Sort-Object -Unique);Warning='Manually review before disclosure; no host identifiers or counts included.'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutputDirectory 'PRIVATE-share-review.json') -Encoding UTF8
 }
-if($RmmExitCodes){
- if(@($findings | Where-Object Severity -in @('Critical','High')).Count){exit 2}
- if(@($findings | Where-Object Severity -in @('Medium','Unknown')).Count -or @($coverage.Values | Where-Object {$_ -ne 'Collected'}).Count){exit 1}
- exit 0
-}
+if($RmmExitCodes){exit (Get-IISHuntExitCode -Findings $findings -Coverage $coverage)}
