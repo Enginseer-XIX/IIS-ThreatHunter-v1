@@ -1,3 +1,5 @@
+# Author: Gene Cagel
+# Licensed under MIT; see LICENSE.
 #requires -Version 5.1
 #requires -RunAsAdministrator
 [CmdletBinding()]
