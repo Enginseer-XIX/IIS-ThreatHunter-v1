@@ -1,0 +1,11 @@
+# IISNemes: anonymized incident notes (preliminary)
+An internet-facing classic ASP.NET/IIS application experienced repeated Defender detections of Exploit:Script/IISNemes.A!gen. IIS logs contained the strings nemesiis-go and X-NemesIIS, with requests from multiple external sources. ASP.NET logged unauthenticated request exceptions involving virtual path traversal. These are investigative leads, not proof of a specific vulnerability or successful traversal.
+
+Defender associated generated VB source under Temporary ASP.NET Files with w3wp.exe. Later, compiled App_Web DLLs in the same cache were detected as Trojan:MSIL/Webshell.DA!MTB during PowerShell-based investigation. Defender reported successful quarantine of compiled artifacts and subsequently reported DidThreatExecute=True for the webshell. This is a serious execution indicator, not proof of a particular command or exfiltration. Generated ASP.NET files are normal in isolation; the detections and correlation are what make these suspicious.
+
+Repeated detections occurred despite earlier remediation. Some remediation events reported that the artifact could not be found. A full scan was aborted even though status fields showed a recent end time. A later full scan was still running at the last verified checkpoint. The affected site and application pool were stopped and autostart disabled; inbound and outbound host firewall blocks were verified in the active policy. Public forwarding was addressed at the perimeter. No IIS worker processes were visible at a later snapshot. Patch installation health also required investigation.
+
+## Interpretation and path forward
+The evidence is consistent with malicious ASP.NET code being compiled and detected in the runtime cache. The precise initial access mechanism, persistence mechanism, reverse-shell execution details, CVE, data access and final eradication are not established by the reviewed evidence. Do not treat cache cleanup or a successful antivirus action as proof of recovery. No specific patch is asserted. Follow the response checklist in README, including vendor patch verification, credential rotation, scope assessment and trusted rebuild where warranted.
+
+All actual addresses, organization names, hostnames, usernames, application names, exact timestamps and raw logs are intentionally omitted.
