@@ -6,8 +6,8 @@ We found suspicious IIS log markers, generated VB files and compiled DLLs in Tem
 
 Our immediate response included taking the affected IIS application offline, disabling autostart, restricting network exposure, blocking verified hostile addresses and reviewing persistence and Defender telemetry. We are not claiming a confirmed CVE or completed eradication.
 
-I put together a PowerShell 5.1 triage toolkit to automate the initial checks and provide an opt-in containment script with WhatIf support. It is an early preview, not a replacement for EDR or forensic investigation. No customer data or real IP addresses are included.
+I put together a PowerShell 5.1 triage toolkit to automate the initial checks and provide an opt-in containment script with WhatIf support. It is an initial release, not a replacement for EDR or forensic investigation. No customer data or real IP addresses are included.
 
-Repository: [insert reviewed GitHub URL]
+Repository: https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1
 
 I'd appreciate feedback from other Windows/IIS administrators, particularly on detection coverage and safe recovery workflows.
