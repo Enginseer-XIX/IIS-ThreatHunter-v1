@@ -46,6 +46,14 @@ function Get-IISHuntFindings {
     if(-not $scans.Count){Finding 'Unknown' 'SCAN_TELEMETRY' 1 'No parseable scan IDs; verify manually, including localized logs.'}
     $off=@($Evidence.Firewall | Where-Object {$_.Enabled -eq $false})
     if($off.Count){Finding 'High' 'FIREWALL_DISABLED' $off.Count 'Review effective firewall policy and network isolation.'}
+    foreach($rule in @(
+        @{Code='MACHINEKEY_EXPLICIT';Rows=@($Evidence.MachineKeyAssessment | Where-Object ExplicitKey);Advice='Review explicit keys for exposure and approved sharing; rotate from a trusted system if compromised.'},
+        @{Code='MACHINEKEY_REPEATED';Rows=@($Evidence.MachineKeyAssessment | Where-Object RepeatedPair);Advice='Review repeated key pairs; legitimate web farm sharing is possible.'},
+        @{Code='CONFIG_DRIFT';Rows=@($Evidence.ConfigBaseline | Where-Object Status -eq 'Changed');Advice='Compare against trusted configuration and review handlers and modules.'},
+        @{Code='CONFIG_REVIEW_GAP';Rows=@($Evidence.MachineKeyAssessment | Where-Object {$_.Status -eq 'Unreadable' -or $_.ExternalSource})+@($Evidence.ConfigBaseline | Where-Object Status -in 'NotCollected','NotInBaseline');Advice='Review unreadable, external or missing configuration manually.'}
+    )){
+        if($rule.Rows.Count){Finding 'Medium' $rule.Code $rule.Rows.Count $rule.Advice}
+    }
     Finding 'Informational' 'NO_CLEAN_VERDICT' 1 'No automated result establishes eradication or host integrity.'
 }
 

@@ -3,9 +3,10 @@
 #requires -Version 5.1
 #requires -RunAsAdministrator
 [CmdletBinding()]
-param([ValidateRange(1,90)][int]$Days=7,[string]$OutputDirectory=(Join-Path $env:LOCALAPPDATA ('IISHunt-'+[guid]::NewGuid())),[switch]$RmmExitCodes,[switch]$SanitizedExport,[string[]]$LogRoots=@("$env:SystemDrive\inetpub\logs\LogFiles"))
+param([ValidateRange(1,90)][int]$Days=7,[string]$OutputDirectory=(Join-Path $env:LOCALAPPDATA ('IISHunt-'+[guid]::NewGuid())),[switch]$RmmExitCodes,[switch]$SanitizedExport,[string[]]$AdditionalConfigPaths=@(),[string]$ConfigBaseline,[string[]]$HttpErrRoots=@("$env:windir\System32\LogFiles\HTTPERR"),[string[]]$LogRoots=@("$env:SystemDrive\inetpub\logs\LogFiles"))
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'Get-IISHuntFindings.ps1')
+. (Join-Path $PSScriptRoot 'Get-IISAdditionalEvidence.ps1')
 $since=(Get-Date).AddDays(-$Days)
 New-Item -ItemType Directory -Path $OutputDirectory -Force -ErrorAction Stop | Out-Null
 $results=[ordered]@{}
@@ -31,7 +32,23 @@ Collect IISModules { Import-Module WebAdministration; Get-WebGlobalModule | Sele
 Collect IISApplications { Import-Module WebAdministration; Get-WebApplication | Select-Object Path,PhysicalPath,ApplicationPool } $hasIIS
 Collect IISHistory { Get-ChildItem "$env:SystemDrive\inetpub\history" -Directory | Select-Object Name,LastWriteTime } (Test-Path -LiteralPath $historyPath)
 Collect LogHits { foreach($root in $LogRoots){ Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.log' | Where-Object LastWriteTime -ge $since | Select-String -Pattern 'nemesiis-go|X-NemesIIS' | Select-Object Path,LineNumber,Line } } ([bool]@($LogRoots | Where-Object {Test-Path -LiteralPath $_}).Count)
-Collect ASPNETEvents { Events Application @(1309) }
+Collect ASPNETEvents { Events Application @(1309,1316) | Where-Object ProviderName -like 'ASP.NET*' }
+$configPaths=@($AdditionalConfigPaths)
+foreach($app in @($results.IIS)+@($results.IISApplications)){
+    if($app.PhysicalPath){
+        $root=[Environment]::ExpandEnvironmentVariables([string]$app.PhysicalPath)
+        $path=Join-Path $root 'web.config'
+        if(Test-Path -LiteralPath $path -PathType Leaf){$configPaths+=$path}
+    }
+}
+foreach($path in @("$env:windir\System32\inetsrv\config\applicationHost.config","$env:windir\Microsoft.NET\Framework\v4.0.30319\Config\machine.config","$env:windir\Microsoft.NET\Framework64\v4.0.30319\Config\machine.config")){
+    if(Test-Path -LiteralPath $path -PathType Leaf){$configPaths+=$path}
+}
+Collect MachineKeyAssessment { Get-IISHuntConfigAssessment $configPaths } ([bool]$configPaths.Count)
+if($ConfigBaseline){Collect ConfigBaseline { Compare-IISHuntConfig $configPaths $ConfigBaseline }}
+$existingHttpRoots=@($HttpErrRoots | Where-Object {Test-Path -LiteralPath $_ -PathType Container})
+Collect HttpErr { Get-IISHuntHttpErrors $existingHttpRoots $since } ([bool]$existingHttpRoots.Count)
+
 Collect Tasks { Get-ScheduledTask | Select-Object TaskName,TaskPath,State,@{N='Actions';E={@($_.Actions | Select-Object Execute,Arguments)}},@{N='RunAs';E={$_.Principal.UserId}} }
 Collect Services { Get-CimInstance Win32_Service | Select-Object Name,State,StartMode,StartName,PathName }
 Collect ServiceEvents { Events System @(7045,7022,7024) }
