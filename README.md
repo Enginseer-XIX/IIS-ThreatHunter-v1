@@ -4,7 +4,7 @@
 
 [![Windows PowerShell tests](https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1/actions/workflows/test.yml/badge.svg)](https://github.com/Enginseer-XIX/IIS-ThreatHunter-v1/actions/workflows/test.yml)
 
-v1.0.0 · Windows PowerShell 5.1 · Defensive security / DFIR
+v1.1.0 development · Windows PowerShell 5.1 · Defensive security / DFIR
 
 IIS-ThreatHunter collects local security telemetry, identifies investigative leads and produces structured reports for authorized Windows administrators. Detection does not automatically change security configuration. Containment is a separate, explicitly invoked operation.
 
@@ -51,6 +51,10 @@ Preview containment before applying it:
 ```
 
 The address is reserved for documentation. Substitute independently verified hostile addresses only. Removing WhatIf permits changes with confirmation prompts. Ensure console access and record original configuration; shared pools may affect other applications.
+
+## Advanced triage (development)
+
+See [advanced triage](docs/ADVANCED-TRIAGE.md) for machineKey assessment, ASP.NET events, HTTPERR collection, trusted configuration hash comparisons and optional manual worker memory acquisition. These additions are pending live validation.
 
 ## Example output
 
