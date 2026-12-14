@@ -49,6 +49,19 @@ Test-Case 'All PowerShell files parse' {
     }
     $true
 }
+. (Join-Path $PSScriptRoot 'Get-IISAdditionalEvidence.ps1')
+Test-Case 'Machine key reuse without raw key disclosure' {
+    $dir=Join-Path ([IO.Path]::GetTempPath()) ('IISHunt-fixture-'+[guid]::NewGuid())
+    New-Item -ItemType Directory -Path $dir | Out-Null
+    try {
+        $paths=@(Join-Path $dir 'a.config';Join-Path $dir 'b.config')
+        foreach($path in $paths){Set-Content -LiteralPath $path '<configuration><system.web><machineKey validationKey="SYNTHETIC-CANARY" decryptionKey="SYNTHETIC-OTHER"/></system.web></configuration>'}
+        $rows=@(Get-IISHuntConfigAssessment $paths)
+        ($rows.Count -eq 2) -and (@($rows | Where-Object RepeatedPair).Count -eq 2) -and (($rows | ConvertTo-Json) -notmatch 'SYNTHETIC-') -and (Has-Code @{MachineKeyAssessment=$rows} 'MACHINEKEY_REPEATED')
+    } finally {Remove-Item -LiteralPath $dir -Recurse -Force}
+}
+Test-Case 'Configuration drift finding' { Has-Code @{ConfigBaseline=@(@{Status='Changed'})} 'CONFIG_DRIFT' }
+Test-Case 'External configuration review gap' { Has-Code @{MachineKeyAssessment=@(@{ExternalSource=$true})} 'CONFIG_REVIEW_GAP' }
 if($LiveReadOnly){
     if(-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){Write-Error 'LiveReadOnly requires an elevated Windows PowerShell session.';exit 1}
     Test-Case 'Live collector and report generation' {
